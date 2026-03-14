@@ -1,0 +1,115 @@
+================================================================================
+  RBAC System API - Postman Reference
+  Base URL: http://localhost:5000  (or set PORT in .env)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. HEALTH CHECK
+--------------------------------------------------------------------------------
+GET  /
+     No headers, no body.
+     Response: "RBAC System API is running..."
+
+
+--------------------------------------------------------------------------------
+2. AUTH
+--------------------------------------------------------------------------------
+
+POST  /api/auth/register
+      Headers: Content-Type: application/json
+      Body (raw JSON):
+      {
+        "email": "user@example.com",
+        "password": "yourPassword123",
+        "role": "agent"
+      }
+      (role optional; default: "agent". Use e.g. "admin", "agent".)
+      Response: { "message": "User registered successfully", "user": {...} }
+
+
+POST  /api/auth/login
+      Headers: Content-Type: application/json
+      Body (raw JSON):
+      {
+        "email": "user@example.com",
+        "password": "yourPassword123"
+      }
+      Response: { "message": "Login successful", "accessToken": "...", "user": {...} }
+      Cookie: refreshToken (httpOnly, 7 days) — set automatically by server.
+      Use accessToken in Authorization header for protected routes.
+
+
+--------------------------------------------------------------------------------
+3. PERMISSIONS (require Bearer token)
+--------------------------------------------------------------------------------
+
+GET   /api/permissions/me
+      Headers:
+        Authorization: Bearer <accessToken>
+        Content-Type: application/json
+      Body: none
+      Response: { "permissions": [...] }
+
+
+POST  /api/permissions/assign
+      Headers:
+        Authorization: Bearer <accessToken>
+        Content-Type: application/json
+      Body (raw JSON):
+      {
+        "targetUserId": 2,
+        "permissionId": 1
+      }
+      Response: { "message": "Permission granted successfully", "result": {...} }
+
+
+--------------------------------------------------------------------------------
+4. AUDIT LOGS (require Bearer token)
+--------------------------------------------------------------------------------
+
+POST  /api/logs
+      Headers:
+        Authorization: Bearer <accessToken>
+        Content-Type: application/json
+      Body (raw JSON):
+      {
+        "action": "CREATE_USER",
+        "targetId": "123"
+      }
+      (action and targetId as per your audit schema.)
+      Response: { "message": "Log recorded successfully" }
+
+
+GET   /api/logs
+      Headers:
+        Authorization: Bearer <accessToken>
+        Content-Type: application/json
+      Body: none
+      Response: [ ... array of audit logs ... ]
+
+
+================================================================================
+  QUICK COPY-PASTE PAYLOADS
+================================================================================
+
+Register:
+{"email":"user@example.com","password":"yourPassword123","role":"agent"}
+
+Login:
+{"email":"user@example.com","password":"yourPassword123"}
+
+Assign permission:
+{"targetUserId":2,"permissionId":1}
+
+Create audit log:
+{"action":"CREATE_USER","targetId":"123"}
+
+
+================================================================================
+  POSTMAN SETUP TIPS
+================================================================================
+1. Create an Environment with variable: baseUrl = http://localhost:5000
+2. For protected routes, set Authorization type "Bearer Token" and paste accessToken after login.
+3. Or in Headers add: Authorization: Bearer {{accessToken}} and set accessToken in environment after login.
+
+================================================================================
